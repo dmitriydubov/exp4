@@ -1,19 +1,16 @@
-# Инструкция по настройке `exp2` (`subscription-billing`)
+# Инструкция по настройке `exp4` (`subscription-billing`)
 
-## 1. Облачное окружение Claude Code
+## 1. Среда: VM `agy-gauntlet`, Antigravity CLI
 
-- Режим сессии задач: охраняемое окружение `Default`, `Accept edits`, без `GAUNTLET_GUARD=off`.
-- Сеть (`Network access` → `Custom`, с включённой галкой `Also include default list of common package managers`):
-  `docs.spring.io`, `docs.oracle.com`, `docs.gradle.org`, `docs.junit.org`, `javadoc.io`, `h2database.com`,
-  `raw.githubusercontent.com`, `pitest.org`, `www.archunit.org`, `checkstyle.org`, `docs.pmd-code.org`, `www.jacoco.org`,
-  `cucumber.io`, `code.claude.com`.
+- Координатор — контур `agy-coord`: `agy-vm coord exp4`, Gemini 4 Carbon (`High`). Сессии шагов — контур `agy-exec`:
+  `agy-vm step exp4 <id> <ветка> xhigh`, Gemini 4 Neon (`XHigh`). В окне сессии `Agent Mode` — `auto`.
 - Контейнеры для базовой сборки не требуются: реляционное хранилище работает на встроенной H2 в режиме PostgreSQL
-  (`spring.datasource.url` в `src/main/resources/application.properties`), поэтому `./gradlew gauntlet` проходит в
-  облачной VM без запуска `dockerd`.
+  (`spring.datasource.url` в `src/main/resources/application.properties`), поэтому `./gradlew gauntlet` проходит в VM
+  без запуска `dockerd`.
 
 ## 2. Проверка установки на старте сессии
 
-- Первая строка `SessionStart`: `guard: on; stop hook: on`.
+- Хуки адаптера: `agy-vm` проверяет их при открытии сессии (`agy_hooks.py verify` — PASSED, `/hooks`).
 - Быстрый гейт: `python3 -B "$(git rev-parse --show-toplevel)/gauntlet/hooks/stop_gate.py" --run-logged gauntletFast`.
 - Полный контрольный прогон базы: `./gradlew gauntlet -Pgauntlet.scope=all`.
 
