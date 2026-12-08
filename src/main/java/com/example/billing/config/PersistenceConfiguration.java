@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * Wires infrastructure beans: UTC clock, identifier generator, and JDBC repositories.
+ * Wires infrastructure beans: UTC clock, identifier generator, and core JDBC repositories.
  */
 @Configuration
 public class PersistenceConfiguration {

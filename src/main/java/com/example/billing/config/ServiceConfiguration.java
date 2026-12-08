@@ -4,11 +4,13 @@ import com.example.billing.application.AccountRepository;
 import com.example.billing.application.AccountService;
 import com.example.billing.application.AuditEventRepository;
 import com.example.billing.application.AuditService;
+import com.example.billing.application.CreditLedgerRepository;
+import com.example.billing.application.CreditService;
 import com.example.billing.application.IdGenerator;
 import com.example.billing.application.InvoiceRepository;
-import com.example.billing.application.InvoiceService;
 import com.example.billing.application.PlanRepository;
 import com.example.billing.application.PlanService;
+import com.example.billing.application.ServiceRuntime;
 import com.example.billing.application.SubscriptionRepository;
 import com.example.billing.application.SubscriptionService;
 import com.example.billing.application.UsageRepository;
@@ -18,7 +20,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Wires transactional application services over repository ports.
+ * Wires core transactional application services over repository ports.
  */
 @Configuration
 public class ServiceConfiguration {
@@ -46,6 +48,11 @@ public class ServiceConfiguration {
     }
 
     @Bean
+    public ServiceRuntime serviceRuntime(AuditService auditService) {
+        return new ServiceRuntime(auditService, ids, clock);
+    }
+
+    @Bean
     public PlanService planService(PlanRepository plans) {
         return new PlanService(plans);
     }
@@ -56,20 +63,22 @@ public class ServiceConfiguration {
     }
 
     @Bean
+    public CreditService creditService(
+            AccountRepository accounts,
+            CreditLedgerRepository creditLedger,
+            ServiceRuntime runtime
+    ) {
+        return new CreditService(accounts, creditLedger, runtime);
+    }
+
+    @Bean
     public SubscriptionService subscriptionService(
             AccountService accountService,
             PlanService planService,
-            AuditService auditService
+            CreditService creditService,
+            ServiceRuntime runtime
     ) {
-        return new SubscriptionService(
-                subscriptions,
-                accountService,
-                planService,
-                invoices,
-                auditService,
-                ids,
-                clock
-        );
+        return new SubscriptionService(subscriptions, accountService, planService, invoices, creditService, runtime);
     }
 
     @Bean
@@ -79,24 +88,5 @@ public class ServiceConfiguration {
             PlanService planService
     ) {
         return new UsageService(usage, subscriptionService, planService, ids, clock);
-    }
-
-    @Bean
-    public InvoiceService invoiceService(
-            AccountService accountService,
-            PlanService planService,
-            UsageService usageService,
-            AuditService auditService
-    ) {
-        return new InvoiceService(
-                invoices,
-                subscriptions,
-                accountService,
-                planService,
-                usageService,
-                auditService,
-                ids,
-                clock
-        );
     }
 }

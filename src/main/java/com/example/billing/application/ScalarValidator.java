@@ -4,6 +4,7 @@ import com.example.billing.domain.Money;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Optional;
 
 /**
  * Numeric, monetary, and temporal input parsers that fail with {@link BillingException.Kind#INVALID}.
@@ -77,6 +78,13 @@ public final class ScalarValidator {
         } catch (DateTimeParseException ex) {
             throw BillingException.invalid(field, ex);
         }
+    }
+
+    public static Optional<Instant> optionalInstant(String raw, String field) {
+        if (raw == null) {
+            return Optional.empty();
+        }
+        return Optional.of(requireInstant(raw, field));
     }
 
     private static Money parseMoney(String raw, String field) {

@@ -44,6 +44,7 @@ public final class ApiViews {
             String externalRef,
             String name,
             String status,
+            String creditBalance,
             String createdAt
     ) {
     }
@@ -123,6 +124,7 @@ public final class ApiViews {
             String periodEnd,
             List<InvoiceLineView> lines,
             String subtotal,
+            String creditApplied,
             String total,
             String status,
             String issuedAt,

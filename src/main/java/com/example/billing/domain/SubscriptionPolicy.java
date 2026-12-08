@@ -67,4 +67,18 @@ public final class SubscriptionPolicy {
                 current.version() + 1L
         );
     }
+
+    public static Subscription withPlanAndSeats(Subscription current, String targetPlanCode, int targetSeats) {
+        return new Subscription(
+                current.id(),
+                current.accountId(),
+                targetPlanCode,
+                targetSeats,
+                current.status(),
+                current.periodStart(),
+                current.periodEnd(),
+                current.createdAt(),
+                current.version() + 1L
+        );
+    }
 }

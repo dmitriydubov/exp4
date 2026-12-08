@@ -121,4 +121,62 @@ class WebAdapterUnitTest {
         assertEquals(HttpStatus.BAD_REQUEST, missingParam.getStatusCode());
         assertEquals("entityType", missingParam.getBody().detail());
     }
+
+    @Test
+    void exercisesCreditAndPlanChangeControllersAndFlatJsonSerialization() {
+        BillingTestFixture fx = new BillingTestFixture();
+        fx.setNow(Instant.parse("2027-04-01T08:00:00Z"));
+        PlanController planCtrl = new PlanController(fx.planService);
+        AccountController accCtrl = new AccountController(fx.accountService, fx.invoiceService);
+        SubscriptionController subCtrl = new SubscriptionController(fx.subscriptionService, fx.invoiceService);
+        InvoiceController invCtrl = new InvoiceController(fx.invoiceService);
+        CreditController creditCtrl = new CreditController(fx.creditService);
+        PlanChangeController pcCtrl = new PlanChangeController(fx.planChangeService);
+
+        planCtrl.create(new PlanRequest("START", "Start", "STARTER", "MONTHLY", "30.00", 500L, "0.10"));
+        planCtrl.create(new PlanRequest("PRO", "Pro", "GROWTH", "MONTHLY", "60.00", 1000L, "0.05"));
+        AccountView acc = accCtrl.create(new AccountRequest("org-w", "Web Org")).getBody();
+        assertEquals("0.00", acc.creditBalance());
+
+        ResponseEntity<CreditApiViews.CreditLedgerView> grant = creditCtrl.grant(
+                acc.id(), new CreditApiViews.GrantCreditRequest("g-w1", "20.00", "SLA"));
+        assertEquals(HttpStatus.CREATED, grant.getStatusCode());
+        assertFalse(grant.getBody().replayed());
+        assertEquals("20.00", grant.getBody().balanceAfter());
+        assertEquals(HttpStatus.OK, creditCtrl.grant(
+                acc.id(), new CreditApiViews.GrantCreditRequest("g-w1", "20.00", "SLA")).getStatusCode());
+        assertEquals(1, creditCtrl.list(acc.id()).size());
+        assertFalse(creditCtrl.list(acc.id()).get(0).replayed());
+
+        SubscriptionCreatedView sub = subCtrl.create(
+                new SubscriptionRequest(acc.id(), "START", 2, "2027-04-01")).getBody();
+        assertEquals("20.00", sub.initialInvoice().creditApplied());
+        assertEquals("40.00", sub.initialInvoice().total());
+        invCtrl.pay(sub.initialInvoice().id());
+
+        PlanChangeApiViews.PlanChangeQuoteView quote = pcCtrl.quote(
+                sub.subscription().id(),
+                new PlanChangeApiViews.PlanChangeQuoteRequest("PRO", 2, "2027-04-16T10:00:00Z"));
+        ResponseEntity<PlanChangeApiViews.PlanChangeView> applied = pcCtrl.apply(
+                sub.subscription().id(),
+                new PlanChangeApiViews.PlanChangeRequest("pc-w1", "PRO", 2, "2027-04-16T10:00:00Z"));
+        assertEquals(HttpStatus.CREATED, applied.getStatusCode());
+        assertEquals(HttpStatus.OK, pcCtrl.apply(
+                sub.subscription().id(),
+                new PlanChangeApiViews.PlanChangeRequest("pc-w1", "PRO", 2, null)).getStatusCode());
+        assertEquals(1, pcCtrl.list(sub.subscription().id()).size());
+        assertFalse(pcCtrl.list(sub.subscription().id()).get(0).replayed());
+
+        tools.jackson.databind.json.JsonMapper mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        tools.jackson.databind.JsonNode quoteJson = mapper.valueToTree(quote);
+        assertEquals("30.00", quoteJson.get("netAmount").asString());
+        assertEquals("2027-04-16", quoteJson.get("effectiveDate").asString());
+        assertEquals(15L, quoteJson.get("remainingDays").asLong());
+        assertEquals(15, quoteJson.size());
+
+        tools.jackson.databind.JsonNode appliedJson = mapper.valueToTree(applied.getBody());
+        assertEquals("pc-w1", appliedJson.get("idempotencyKey").asString());
+        assertEquals("30.00", appliedJson.get("amountDue").asString());
+        assertEquals(20, appliedJson.size());
+    }
 }

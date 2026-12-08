@@ -37,6 +37,14 @@ public final class InputValidator {
         return requireBounded(raw, MAX_TEXT_LENGTH, field);
     }
 
+    public static String requireReason(String raw, String field) {
+        String trimmed = trimRequired(raw, field);
+        if (trimmed.codePointCount(0, trimmed.length()) > MAX_TEXT_LENGTH) {
+            throw BillingException.invalid(field);
+        }
+        return trimmed;
+    }
+
     public static <E extends Enum<E>> E requireEnum(String raw, Class<E> enumType, String field) {
         String normalized = requireBounded(raw, MAX_CODE_LENGTH, field).toUpperCase(Locale.ROOT);
         try {

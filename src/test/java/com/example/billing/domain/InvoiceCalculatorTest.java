@@ -95,5 +95,43 @@ class InvoiceCalculatorTest {
         assertEquals(InvoiceStatus.VOID, voided.status());
         assertNull(voided.paidAt());
         assertEquals(open.id(), voided.id());
+        assertEquals(Money.ZERO, voided.creditApplied());
+    }
+
+    @Test
+    void buildsProrationInvoiceAndAppliesCreditToOpenOrPaidStatus() {
+        Plan target = new Plan("ENT", "Enterprise", PlanTier.ENTERPRISE, BillingCycle.MONTHLY,
+                Money.parse("80.00"), 1000L, Money.parse("0.05"), true);
+        Instant effective = Instant.parse("2027-05-16T10:00:00Z");
+        PlanChangeQuote quote = ProrationCalculator.quote(
+                new ProrationInput(SUB, PLAN, target, 3, LocalDate.of(2027, 5, 16), Money.ZERO));
+
+        Invoice raw = InvoiceCalculator.prorationInvoice(new InvoiceDraft("inv-pr", SUB, effective), quote, PLAN, target);
+        assertEquals(InvoiceKind.PRORATION, raw.kind());
+        assertEquals(LocalDate.of(2027, 5, 16), raw.periodStart());
+        assertEquals(LocalDate.of(2027, 6, 1), raw.periodEnd());
+        assertEquals(2, raw.lines().size());
+        assertEquals(InvoiceLineType.PRORATION_CREDIT, raw.lines().get(0).type());
+        assertEquals("Unused time on plan PRO", raw.lines().get(0).description());
+        assertEquals(16L, raw.lines().get(0).quantity());
+        assertEquals(Money.parse("40.00"), raw.lines().get(0).unitPrice());
+        assertEquals(Money.ZERO.subtract(quote.amounts().unusedCredit()), raw.lines().get(0).amount());
+        assertEquals(InvoiceLineType.PRORATION_CHARGE, raw.lines().get(1).type());
+        assertEquals("Remaining time on plan ENT", raw.lines().get(1).description());
+        assertEquals(16L, raw.lines().get(1).quantity());
+        assertEquals(Money.parse("80.00"), raw.lines().get(1).unitPrice());
+        assertEquals(quote.amounts().proratedCharge(), raw.lines().get(1).amount());
+
+        Invoice partial = InvoiceCalculator.applyCredit(raw, Money.parse("10.00"));
+        assertEquals(Money.parse("10.00"), partial.creditApplied());
+        assertEquals(raw.subtotal().subtract(Money.parse("10.00")), partial.total());
+        assertEquals(InvoiceStatus.OPEN, partial.status());
+        assertNull(partial.paidAt());
+
+        Invoice full = InvoiceCalculator.applyCredit(raw, Money.parse("500.00"));
+        assertEquals(raw.subtotal(), full.creditApplied());
+        assertEquals(Money.ZERO, full.total());
+        assertEquals(InvoiceStatus.PAID, full.status());
+        assertEquals(effective, full.paidAt());
     }
 }

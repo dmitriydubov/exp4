@@ -100,5 +100,14 @@ class SubscriptionPolicyTest {
         assertEquals(LocalDate.of(2027, 5, 1), advanced.periodEnd());
         assertEquals(5L, advanced.version());
         assertEquals(sub.status(), advanced.status());
+
+        Subscription changed = SubscriptionPolicy.withPlanAndSeats(sub, "ENT", 5);
+        assertEquals("ENT", changed.planCode());
+        assertEquals(5, changed.seats());
+        assertEquals(5L, changed.version());
+        assertEquals(sub.periodStart(), changed.periodStart());
+        assertEquals(sub.periodEnd(), changed.periodEnd());
+        assertEquals(sub.status(), changed.status());
+        assertEquals(sub.createdAt(), changed.createdAt());
     }
 }
