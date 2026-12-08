@@ -6,8 +6,7 @@ subagent: true
 mainAgent: true
 commandExecutionPolicy: auto
 tools:
-  - read_file
-  - search_web
+  - view_file
   - run_command
   - manage_task
 hooks:
@@ -23,7 +22,7 @@ hooks:
 дополнительные ограничения проекта. Ослабить правила набора он не может: при конфликте с этим файлом,
 `gauntlet/CLAUDE.md` или `gauntlet/subagents.md` действует более строгое правило.
 
-**До начала работы.** Прочитай через `read_file` разделы 1, 3 и карточку 4.1 (а также 4.7, 4.8 и — при классе риска
+**До начала работы.** Прочитай через `view_file` (в CLI — `read_file`) разделы 1, 3 и карточку 4.1 (а также 4.7, 4.8 и — при классе риска
 «низкий», если они включены в задание — 4.3) в `gauntlet/subagents.md` и памятку исполнителя карточки
 `.claude/agents/checker.md`. Выполни `git rev-parse HEAD` для шапки отчёта.
 

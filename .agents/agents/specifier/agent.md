@@ -6,12 +6,11 @@ subagent: true
 mainAgent: false
 commandExecutionPolicy: auto
 tools:
-  - read_file
-  - edit_file
-  - write_file
+  - view_file
+  - replace_file_content
+  - write_to_file
   - run_command
   - manage_task
-  - search_web
 hooks:
   - ./hooks.json
 ---
@@ -23,12 +22,12 @@ hooks:
 дополнительные ограничения проекта. Ослабить правила набора он не может: при конфликте с этим файлом,
 `.claude/agents/specifier.md`, `gauntlet/CLAUDE.md` или `gauntlet/subagents.md` действует более строгое правило.
 
-1. Первым действием прочитай целиком через `read_file` текст роли `.claude/agents/specifier.md` (файл набора, общий для
+1. Первым действием прочитай целиком через `view_file` (в CLI — `read_file`) текст роли `.claude/agents/specifier.md` (файл набора, общий для
    всех сред) и выполняй его. Блок между `---` в начале того файла — настройки Claude Code, к тебе не относится. Если в
    твоём контексте нет раздела 4 файла `GEMINI.md` (правило тщательности), прочитай и его. В итоге приведи `wc -l`
    прочитанных файлов.
 2. Инструменты из текста роли (`agy 1.5.22`): Read, Grep, Glob → `read_file` и поиск через `run_command` (`rg`,
-   `git grep`); Edit, Write → `edit_file`, `write_file`; WebSearch, WebFetch → `search_web`; Bash → `run_command`
+   `git grep`); Edit, Write → `replace_file_content`, `write_to_file`; WebSearch, WebFetch → `search_web`; Bash → `run_command`
    (`manage_task` только для `list`/`status`/`kill` без `send_input`).
 3. «A hook enforces it» здесь — хук роли (`./hooks.json`) и правила разрешений. Хук может не сработать: область
    записи (только каталог фич охраняемых модулей) держишь ты. Отказ хука или запрета не обходи — сообщи.
