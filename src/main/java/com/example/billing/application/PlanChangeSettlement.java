@@ -43,7 +43,7 @@ public class PlanChangeSettlement {
             return issueProrationInvoice(eval, appliedAt);
         }
         if (amounts.netAmount().isNegative()) {
-            credits.earnFromPlanChange(eval.account().id(), planChangeId, eval.subscription().id(), amounts.creditAdded());
+            credits.earnFromPlanChange(eval.subscription(), planChangeId, amounts.creditAdded(), appliedAt);
         }
         return null;
     }

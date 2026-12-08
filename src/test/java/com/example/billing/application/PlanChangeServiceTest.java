@@ -92,7 +92,9 @@ class PlanChangeServiceTest {
         assertNull(down.planChange().prorationInvoiceId());
         assertEquals(Money.parse("30.00"), down.planChange().quote().amounts().creditAdded());
         assertEquals(Money.parse("30.00"), fx.accountService.getById(acc.id()).creditBalance());
-        assertEquals(CreditEntryType.PLAN_CHANGE_CREDIT, fx.creditService.listByAccount(acc.id()).get(2).type());
+        var creditEntry = fx.creditService.listByAccount(acc.id()).get(2);
+        assertEquals(CreditEntryType.PLAN_CHANGE_CREDIT, creditEntry.type());
+        assertEquals(down.planChange().appliedAt(), creditEntry.createdAt());
         List<AuditEvent> accAudit = fx.auditService.listByEntity("ACCOUNT", acc.id());
         assertEquals("CREDITS_EARNED", accAudit.get(accAudit.size() - 1).eventType());
         assertEquals(3, fx.planChangeService.listBySubscription(sub.id()).size());

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Computes recurring base-fee invoices and period-end overage invoices.
+ * Computes RECURRING, OVERAGE, and PRORATION invoices, applies organization credits, and transitions invoice states.
  */
 public final class InvoiceCalculator {
 

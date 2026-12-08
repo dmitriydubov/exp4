@@ -7,6 +7,7 @@ import com.example.billing.domain.CreditLedgerEntry;
 import com.example.billing.domain.Invoice;
 import com.example.billing.domain.InvoiceCalculator;
 import com.example.billing.domain.Money;
+import com.example.billing.domain.Subscription;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -80,11 +81,11 @@ public class CreditService {
                 "CREDITS_RESTORED");
     }
 
-    public void earnFromPlanChange(String accountId, String planChangeId, String subscriptionId, Money creditAdded) {
-        Account account = loadLockedAccount(accountId);
+    public void earnFromPlanChange(Subscription subscription, String planChangeId, Money creditAdded, Instant at) {
+        Account account = loadLockedAccount(subscription.accountId());
         applyBalanceDelta(account, creditAdded,
                 new LedgerDraft(null, CreditEntryType.PLAN_CHANGE_CREDIT, planChangeId,
-                        "Proration credit for subscription " + subscriptionId, runtime.clock().instant(),
+                        "Proration credit for subscription " + subscription.id(), at,
                         "planChangeId=" + planChangeId + ",amount=" + creditAdded),
                 "CREDITS_EARNED");
     }

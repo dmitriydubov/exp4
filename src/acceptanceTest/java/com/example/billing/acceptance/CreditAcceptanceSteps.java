@@ -37,6 +37,7 @@ public class CreditAcceptanceSteps {
         body.put("idempotencyKey", key);
         body.put("amount", amount);
         body.put("reason", reason);
+        world.lastGrantKey = key;
         world.sendPostJson("/api/accounts/" + world.accountId(extRef) + "/credits", body);
         if (world.lastStatus == 201) {
             world.grantIds.putIfAbsent(key, world.lastJson.get("id").asString());
@@ -78,7 +79,7 @@ public class CreditAcceptanceSteps {
     @Тогда("ответ повтора начисления кредита имеет статус {int} сохранённый идентификатор баланс {string} и повтор {word}")
     public void thenGrantReplayResponse(int status, String expectedBalance, String replayedRaw) {
         assertEquals(status, world.lastStatus);
-        assertTrue(world.grantIds.containsValue(world.lastJson.get("id").asString()));
+        assertEquals(world.grantIds.get(world.lastGrantKey), world.lastJson.get("id").asString());
         assertEquals(expectedBalance, world.lastJson.get("balanceAfter").asString());
         assertEquals(Boolean.parseBoolean(replayedRaw), world.lastJson.get("replayed").asBoolean());
     }

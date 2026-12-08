@@ -28,6 +28,7 @@ public class AcceptanceWorld {
 
     final Map<String, String> accountIds = new HashMap<>();
     final Map<String, String> grantIds = new HashMap<>();
+    String lastGrantKey;
     String lastSubscriptionId;
     String initialInvoiceId;
     String lastOverageInvoiceId;
@@ -41,6 +42,7 @@ public class AcceptanceWorld {
     void reset() {
         accountIds.clear();
         grantIds.clear();
+        lastGrantKey = null;
         lastSubscriptionId = null;
         initialInvoiceId = null;
         lastOverageInvoiceId = null;
