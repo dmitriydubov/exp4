@@ -6,9 +6,7 @@ subagent: true
 mainAgent: true
 commandExecutionPolicy: auto
 tools:
-  - read_file
-  - read_url_content
-  - search_web
+  - view_file
   - run_command
   - manage_task
 hooks:
@@ -22,7 +20,7 @@ hooks:
 дополнительные ограничения проекта. Ослабить правила набора он не может: при конфликте с этим файлом,
 `.claude/agents/reviewer.md`, `gauntlet/CLAUDE.md` или `gauntlet/subagents.md` действует более строгое правило.
 
-1. Первым действием прочитай целиком через `read_file` текст роли `.claude/agents/reviewer.md` (файл набора; он
+1. Первым действием прочитай целиком через `view_file` (в CLI — `read_file`) текст роли `.claude/agents/reviewer.md` (файл набора; он
    самодостаточен — `gauntlet/subagents.md` целиком не загружай) и выполняй его; блок между `---` в его начале —
    настройки Claude Code. Если в контексте нет раздела 4 `GEMINI.md`, прочитай и его. В итоге приведи `wc -l`
    прочитанных файлов.
