@@ -17,6 +17,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
@@ -141,16 +142,16 @@ class BillingConcurrencyTest {
                 final int idx = i;
                 Callable<Reply> work = () -> {
                     ready.countDown();
-                    go.await();
+                    assertTrue(go.await(30, TimeUnit.SECONDS));
                     return task.run(idx);
                 };
                 futures.add(pool.submit(work));
             }
-            ready.await();
+            assertTrue(ready.await(30, TimeUnit.SECONDS));
             go.countDown();
             List<Reply> replies = new ArrayList<>();
             for (Future<Reply> f : futures) {
-                replies.add(f.get());
+                replies.add(f.get(30, TimeUnit.SECONDS));
             }
             return replies;
         } finally {

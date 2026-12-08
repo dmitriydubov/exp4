@@ -61,6 +61,13 @@ class PlanAndAccountServiceTest {
 
         BillingException missing = assertThrows(BillingException.class, () -> fx.accountService.getById("missing"));
         assertEquals(BillingException.Kind.NOT_FOUND, missing.kind());
+        BillingException missingLock = assertThrows(BillingException.class, () -> fx.accountService.lockById("missing"));
+        assertEquals(BillingException.Kind.NOT_FOUND, missingLock.kind());
+        assertEquals("NOT_FOUND", missingLock.code());
+        assertEquals("missing", missingLock.detail());
+        BillingException missingSuspend = assertThrows(BillingException.class, () -> fx.accountService.suspend("missing"));
+        assertEquals(BillingException.Kind.NOT_FOUND, missingSuspend.kind());
+        assertEquals("missing", missingSuspend.detail());
 
         assertEquals(AccountStatus.ACTIVE, fx.accountService.activate(created.id()).status());
 

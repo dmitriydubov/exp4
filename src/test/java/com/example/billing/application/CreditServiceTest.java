@@ -110,10 +110,36 @@ class CreditServiceTest {
 
         List<CreditLedgerEntry> entries = fx.creditService.listByAccount(acc.id());
         assertEquals(6, entries.size());
+        assertEquals(CreditEntryType.INVOICE_APPLIED, entries.get(1).type());
+        assertEquals(Money.parse("35.00"), entries.get(1).amount());
+        assertEquals(Money.ZERO, entries.get(1).balanceAfter());
+        assertEquals(initial.id(), entries.get(1).referenceId());
         assertEquals(CreditEntryType.INVOICE_VOID_RESTORED, entries.get(2).type());
+        assertEquals(Money.parse("35.00"), entries.get(2).amount());
+        assertEquals(Money.parse("35.00"), entries.get(2).balanceAfter());
         assertEquals(CreditEntryType.INVOICE_APPLIED, entries.get(4).type());
+        assertEquals(Money.parse("25.00"), entries.get(4).amount());
+        assertEquals(Money.parse("35.00"), entries.get(4).balanceAfter());
         assertEquals(overage.id(), entries.get(4).referenceId());
         assertEquals(CreditEntryType.INVOICE_APPLIED, entries.get(5).type());
+        assertEquals(Money.parse("35.00"), entries.get(5).amount());
+        assertEquals(Money.ZERO, entries.get(5).balanceAfter());
         assertEquals(renewal.id(), entries.get(5).referenceId());
+    }
+
+    @Test
+    void skipsCreditRestorationWhenVoidedInvoiceHadNoAppliedCredit() {
+        BillingTestFixture fx = new BillingTestFixture();
+        fx.planService.create(new CreatePlanCommand("BASIC", "Basic", "STARTER", "MONTHLY", "30.00", 200L, "0.10"));
+        Account acc = fx.accountService.create(new CreateAccountCommand("org-no-credit", "Zero Credit Org"));
+        Invoice initial = fx.subscriptionService.create(
+                new CreateSubscriptionCommand(acc.id(), "BASIC", 1, "2027-03-01")).initialInvoice();
+
+        Invoice voided = fx.invoiceService.voidInvoice(initial.id());
+        assertEquals(InvoiceStatus.VOID, voided.status());
+        assertEquals(Money.ZERO, voided.creditApplied());
+        assertEquals(Money.ZERO, fx.accountService.getById(acc.id()).creditBalance());
+        assertTrue(fx.creditService.listByAccount(acc.id()).isEmpty());
+        assertEquals(1, fx.auditService.listByEntity("ACCOUNT", acc.id()).size());
     }
 }
