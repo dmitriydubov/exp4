@@ -38,6 +38,7 @@ public final class ViewMapper {
                 account.externalRef(),
                 account.name(),
                 account.status().name(),
+                account.creditBalance().toString(),
                 account.createdAt().toString()
         );
     }

@@ -38,6 +38,12 @@ class ValidatorTest {
         assertInvalid(() -> InputValidator.requireText(null, "name"), "name");
         assertInvalid(() -> InputValidator.requireText("   ", "name"), "name");
 
+        String emoji200 = "\uD83D\uDE00" + "a".repeat(199);
+        assertEquals(emoji200, InputValidator.requireReason("  " + emoji200 + "  ", "reason"));
+        assertInvalid(() -> InputValidator.requireReason(emoji200 + "b", "reason"), "reason");
+        assertInvalid(() -> InputValidator.requireReason("   ", "reason"), "reason");
+        assertInvalid(() -> InputValidator.requireReason(null, "reason"), "reason");
+
         BillingException enumErr = assertThrows(
                 BillingException.class,
                 () -> InputValidator.requireEnum("WEEKLY", BillingCycle.class, "cycle")
@@ -76,6 +82,12 @@ class ValidatorTest {
 
         assertEquals(Instant.parse("2027-03-01T10:00:00Z"), ScalarValidator.requireInstant("2027-03-01T10:00:00Z", "recordedAt"));
         assertInvalid(() -> ScalarValidator.requireInstant("not-an-instant", "recordedAt"), "recordedAt");
+
+        assertEquals(java.util.Optional.empty(), ScalarValidator.optionalInstant(null, "effectiveAt"));
+        assertEquals(Instant.parse("2027-03-01T10:00:00Z"),
+                ScalarValidator.optionalInstant("2027-03-01T10:00:00Z", "effectiveAt").orElseThrow());
+        assertInvalid(() -> ScalarValidator.optionalInstant("", "effectiveAt"), "effectiveAt");
+        assertInvalid(() -> ScalarValidator.optionalInstant("bad", "effectiveAt"), "effectiveAt");
     }
 
     @Test
